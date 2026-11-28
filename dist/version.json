@@ -1,0 +1,10 @@
+{
+  "name": "本机侧载商店",
+  "version": "1.1.0",
+  "publishedAt": "2026-11-28T09:28:17.147Z",
+  "size": 119831,
+  "sha256": "ca13209d93380269f4eae0d767ccc42df9b5a29374767b2553389762f75d28b4",
+  "downloadUrl": "https://raw.githubusercontent.com/dingw110/scripting-sideload-store/main/dist/LocalSideloadStore.zip",
+  "releaseUrl": "https://github.com/dingw110/scripting-sideload-store/releases/tag/v1.1.0",
+  "changelog": "1. LiveContainer 默认首选最新 Nightly 通道，修复 iOS 26/27 新机型 arm64e_x1 共享缓存启动闪退，支持旧版一键无损覆盖升级\n2. 完整适配苹果付费与免费开发者账号、流式 IPA 重签名、秒级免重签刷新与 JIT 开启\n3. 大幅优化 IPA 解包速度、苹果开发者门户并发响应与真机侧载应用自动同步\n4. 新增 v1.1.0 版本号标识、Scripting 原生每小时远程静默更新与设置页一键热更新"
+}
