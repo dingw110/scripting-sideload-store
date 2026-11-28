@@ -12,6 +12,7 @@ import {
   List,
   NavigationStack,
   Picker,
+  Script,
   Section,
   Spacer,
   Text,
@@ -30,11 +31,19 @@ import {
 } from "../core/tunnel_session";
 import { getDeviceBasicInfo } from "../device/services";
 import {
+  formatRemainingExpiry,
+  loadAutoRefreshSnapshot,
   loadStoreSettings,
   saveStoreSettings,
+  syncAutoRefreshSnapshot,
   withDefaultTunnel,
   type StoreSettings,
 } from "../store/installer";
+import { executeSilentAutoRefresh } from "../utils/auto_refresh";
+import {
+  AUTOREFRESH_SHORTCUT_NAME,
+  presentSignedAutoRefreshShortcutImport,
+} from "../utils/shortcut_bundle";
 import {
   clearStoredIpas,
   clearTemporaryCache,
@@ -88,6 +97,8 @@ export function SettingsPage({
   const [breakdown, setBreakdown] = useState(() => getStorageBreakdown());
   const [diagMessage, setDiagMessage] = useState<string | null>(null);
   const [busyDiag, setBusyDiag] = useState(false);
+  const [busyAutoTest, setBusyAutoTest] = useState(false);
+  const [autoSnap, setAutoSnap] = useState(() => syncAutoRefreshSnapshot());
   const [busyUpdate, setBusyUpdate] = useState(false);
   const [latestRemoteVer, setLatestRemoteVer] = useState<string | null>(null);
   const [hasRemoteUpdate, setHasRemoteUpdate] = useState(false);
@@ -95,6 +106,14 @@ export function SettingsPage({
   const [tipErr, setTipErr] = useState(false);
 
   const currentVersion = getCurrentStoreVersion();
+  const liveSettings = loadStoreSettings();
+  const teamMembHint =
+    account &&
+    liveSettings.selectedTeamFree === false &&
+    liveSettings.selectedTeamMembershipExpires &&
+    liveSettings.selectedTeamMembershipExpires > 0
+      ? ` · 会员${formatRemainingExpiry(liveSettings.selectedTeamMembershipExpires).label}`
+      : "";
   const apiSupport = checkRuntimeApiSupport();
 
   async function handleCheckScriptUpdate() {
@@ -179,6 +198,62 @@ export function SettingsPage({
   function updateSetting(patch: Partial<StoreSettings>) {
     const next = saveStoreSettings(patch);
     setSettings(next);
+    setAutoSnap(loadAutoRefreshSnapshot());
+  }
+
+  async function handleInstallShortcutNow() {
+    try {
+      const targetApp = await presentSignedAutoRefreshShortcutImport();
+      if (targetApp) {
+        setTipErr(false);
+        setTip(
+          `已唤起导入「${AUTOREFRESH_SHORTCUT_NAME}」；添加后在快捷指令底部「自动化」点 + 选择无线局域网立即运行它即可`
+        );
+      }
+    } catch (err) {
+      setTipErr(true);
+      setTip(`唤起快捷指令导入失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function handleOpenAutomationGuide() {
+    const runSingleUrl = Script.createRunSingleURLScheme(Script.name || "本机侧载商店", {
+      action: "auto_refresh",
+    });
+    const idx = await Dialog.actionSheet({
+      title: "绑定自动化触发与测试",
+      message:
+        `导入好「${AUTOREFRESH_SHORTCUT_NAME}」后，由于 iOS 系统安全限制不允许 App 静默写入触发器，只需在「快捷指令」底部点一次即可生效：\n\n` +
+        "1. 切到底部「自动化」→ 点右上角「+」\n" +
+        "2. 选「无线局域网」（任意网络 · 立即运行 · 关闭运行时通知）\n" +
+        `3. 在「我的快捷指令」里直接点选刚添加的「${AUTOREFRESH_SHORTCUT_NAME}」完成！`,
+      cancelButton: true,
+      actions: [
+        { label: "打开「快捷指令」App 去绑定自动化" },
+        { label: "立即模拟测试一次强制自动续期" },
+        { label: "复制调用 URL Scheme（备用）" },
+      ],
+    });
+    if (idx === 0) {
+      await Safari.openURL("shortcuts://");
+    } else if (idx === 1) {
+      if (busyAutoTest) return;
+      setBusyAutoTest(true);
+      setTipErr(false);
+      setTip("正在模拟快捷指令执行自动续期…");
+      try {
+        const res = await executeSilentAutoRefresh({ force: true, notifyOnSuccess: true });
+        setAutoSnap(loadAutoRefreshSnapshot());
+        setTipErr(!res.ok);
+        setTip(res.message);
+      } finally {
+        setBusyAutoTest(false);
+      }
+    } else if (idx === 2) {
+      Pasteboard.setString(runSingleUrl);
+      setTipErr(false);
+      setTip("已复制自动续期 URL Scheme 到剪贴板");
+    }
   }
 
   function handleSaveHost() {
@@ -338,9 +413,9 @@ export function SettingsPage({
                 </Text>
                 <Text font="caption2" foregroundStyle="secondaryLabel" lineLimit={1}>
                   {account
-                    ? settings.selectedTeamName
-                      ? `${account.email} · ${settings.selectedTeamName}`
-                      : account.email
+                    ? liveSettings.selectedTeamName
+                      ? `${account.email} · ${liveSettings.selectedTeamName}${teamMembHint}`
+                      : `${account.email}${teamMembHint}`
                     : "免费个人 Apple ID 即可登录签名"}
                 </Text>
               </VStack>
@@ -432,6 +507,72 @@ export function SettingsPage({
               onChanged={(v) => updateSetting({ reuseExtensionAppIds: v })}
             />
           </HStack>
+        </Section>
+
+        <Section
+          header={<Text>自动续期与快捷指令自动化</Text>}
+          footer={
+            <Text font="caption2" foregroundStyle="tertiaryLabel">
+              {autoSnap.lastResultSummary
+                ? `最近自动续期记录：${autoSnap.lastResultSummary}`
+                : "配合系统「快捷指令 → 自动化」（连接 Wi‑Fi 或每日定时触发），平时未到期后台 1ms 静默跳过，临近到期自动续满 7 天。"}
+            </Text>
+          }
+        >
+          <HStack spacing={10}>
+            <SettingsIconBadge systemName="clock.arrow.2.circlepath" tint="systemGreen" size={28} />
+            <Toggle
+              title="允许快捷指令自动续期"
+              value={settings.autoRefreshEnabled}
+              onChanged={(v) => updateSetting({ autoRefreshEnabled: v })}
+            />
+          </HStack>
+
+          <HStack spacing={10}>
+            <SettingsIconBadge systemName="calendar.badge.clock" tint="systemOrange" size={28} />
+            <Picker
+              title="触发续期条件"
+              value={String(settings.autoRefreshThresholdDays)}
+              onChanged={(val: string) =>
+                updateSetting({ autoRefreshThresholdDays: parseInt(val, 10) || 3 })
+              }
+            >
+              <Text tag="2">剩余 ≤ 2 天时续期</Text>
+              <Text tag="3">剩余 ≤ 3 天时续期（推荐）</Text>
+              <Text tag="4">剩余 ≤ 4 天时续期</Text>
+              <Text tag="5">剩余 ≤ 5 天时续期</Text>
+            </Picker>
+          </HStack>
+
+          <Button action={() => void handleInstallShortcutNow()}>
+            <HStack spacing={12} padding={{ vertical: 2 }}>
+              <SettingsIconBadge systemName="plus.app.fill" tint="systemBlue" size={28} />
+              <VStack alignment="leading" spacing={2}>
+                <Text font="subheadline" fontWeight="semibold" foregroundStyle="systemBlue">
+                  一键跳转添加「{AUTOREFRESH_SHORTCUT_NAME}」
+                </Text>
+                <Text font="caption2" foregroundStyle="secondaryLabel">
+                  已内置 Apple 官方签名指令，点击后选「快捷指令」即可直接添加
+                </Text>
+              </VStack>
+              <Spacer />
+              <Image systemName="arrow.up.forward.app.fill" font="caption" foregroundStyle="systemBlue" />
+            </HStack>
+          </Button>
+
+          <Button
+            disabled={busyAutoTest}
+            action={() => void handleOpenAutomationGuide()}
+          >
+            <HStack spacing={12}>
+              <SettingsIconBadge systemName="bolt.badge.clock.fill" tint="systemIndigo" size={28} />
+              <Text foregroundStyle="label">
+                {busyAutoTest ? "正在执行自动续期测试…" : "绑定自动化步骤与立即测试"}
+              </Text>
+              <Spacer />
+              <Image systemName="chevron.right" font="caption" foregroundStyle="tertiaryLabel" />
+            </HStack>
+          </Button>
         </Section>
 
         <Section

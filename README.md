@@ -1,6 +1,6 @@
 # 本机侧载商店 (Local Sideload Store)
 
-![Version](https://img.shields.io/badge/version-v1.1.1-2a55c6)
+![Version](https://img.shields.io/badge/version-v1.2.0-2a55c6)
 ![Platform](https://img.shields.io/badge/Scripting-iOS%20%2F%20iPadOS-007aff)
 
 基于苹果官方本机开发者通道（RemotePairing / RSD）实现的纯本机 iOS / iPadOS **Scripting** 侧载商店，完整开源全部协议层、流式重签名层与原生界面代码。
@@ -64,13 +64,13 @@ https://raw.githubusercontent.com/dingw110/scripting-sideload-store/main/dist/Lo
 
 ---
 
-## 当前版本：`v1.1.1`
+## 当前版本：`v1.2.0`
 
 - **发布时间**：`2026-11-28`
-- **安装包大小**：`243.9 KB`
-- **SHA-256**：`4b6cf7037d71b3951fb69720c896eb93eb2ca3fc71b458e4ede799aa97405ede`
+- **安装包大小**：`267.7 KB`
+- **SHA-256**：`d4ad43f8d08c0789f1770fd4813c3f6e24ef2bf19c037cba70750916939184eb`
 
 ### 更新记录
-- 精简「我的应用」界面：移除重复的「秒级全部续期」按钮，仅保留右上角「全部续期」
-- 将「刷新对账」简化为「刷新」，概览卡副标题优化为「免重签续期」
-- 修复 Nightly 等非数字版本号前缀多出字母 v（如 vnightly）的显示细节
+- 内置 Apple 官方签名 (AEA1) 的「侧载商店自动续期」快捷指令，设置页支持一键点击跳转系统「快捷指令」直接添加
+- 新增快捷指令自动化入口 (intent.tsx) 与静默续期编排，未达阈值时极速跳过，临近到期自动免重签续满并推送通知
+- 新增付费开发者会员到期日 (dateExpire) 与签名证书到期日最短板校准，支持临期证书提醒换新重签

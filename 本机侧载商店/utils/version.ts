@@ -14,7 +14,7 @@ import {
 } from "../sign/zip_stream";
 import { replaceFileSync } from "../store/paths";
 
-export const STORE_VERSION = "1.1.1";
+export const STORE_VERSION = "1.2.0";
 export const GITHUB_OWNER = "dingw110";
 export const GITHUB_REPO = "scripting-sideload-store";
 export const GITHUB_REPO_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;

@@ -1,6 +1,6 @@
 {
   "name" : "本机侧载商店",
-  "version" : "1.1.1",
+  "version" : "1.2.0",
   "contributors" : [
 
   ],
@@ -16,7 +16,7 @@
   "iconImage" : null,
   "icon" : "bag.fill",
   "intentInputTypes" : [
-
+    "Text"
   ],
   "localizedNames" : {
     "pt" : "",
