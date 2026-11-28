@@ -1,10 +1,10 @@
 {
   "name": "本机侧载商店",
-  "version": "1.1.0",
-  "publishedAt": "2026-11-28T09:33:12.046Z",
-  "size": 249703,
-  "sha256": "cbd59ca91d58b297dda04d5a29bec61c35de42145269c6c56b94cf5ae36b4b49",
+  "version": "1.1.1",
+  "publishedAt": "2026-11-28T10:05:03.294Z",
+  "size": 249779,
+  "sha256": "4b6cf7037d71b3951fb69720c896eb93eb2ca3fc71b458e4ede799aa97405ede",
   "downloadUrl": "https://raw.githubusercontent.com/dingw110/scripting-sideload-store/main/dist/LocalSideloadStore.zip",
-  "releaseUrl": "https://github.com/dingw110/scripting-sideload-store/releases/tag/v1.1.0",
-  "changelog": "1. LiveContainer 默认首选最新 Nightly 通道，修复 iOS 26/27 新机型 arm64e_x1 共享缓存启动闪退，支持旧版一键无损覆盖升级\n2. 完整适配苹果付费与免费开发者账号、流式 IPA 重签名、秒级免重签刷新与 JIT 开启\n3. 大幅优化 IPA 解包速度、苹果开发者门户并发响应与真机侧载应用自动同步\n4. 新增 v1.1.0 版本号标识、Scripting 原生每小时远程静默更新与设置页一键热更新，并同步开放完整 TypeScript 源码"
+  "releaseUrl": "https://github.com/dingw110/scripting-sideload-store/releases/tag/v1.1.1",
+  "changelog": "1. 精简「我的应用」界面：移除重复的「秒级全部续期」按钮，仅保留右上角「全部续期」\n2. 将「刷新对账」简化为「刷新」，概览卡副标题优化为「免重签续期」\n3. 修复 Nightly 等非数字版本号前缀多出字母 v（如 vnightly）的显示细节"
 }

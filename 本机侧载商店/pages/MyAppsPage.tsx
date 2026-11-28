@@ -58,6 +58,7 @@ import { askUserChoice } from "../utils/ui_dialogs";
 import {
   AppIconView,
   BentoMetricTile,
+  formatVersionTag,
   SettingsIconBadge,
   StatusPill,
   StoreGetPill,
@@ -526,7 +527,7 @@ export function MyAppsPage({
             <BentoMetricTile
               title="最快到期"
               value={earliestExpiry ? earliestExpiry.label.replace(/^剩余\s*/, "") : "—"}
-              subtitle={earliestExpiry ? "misagent 秒级续期" : "安装后显示"}
+              subtitle={earliestExpiry ? "免重签续期" : "安装后显示"}
               systemName="clock.badge.checkmark.fill"
               tone={expiryTone}
             />
@@ -651,19 +652,7 @@ export function MyAppsPage({
         ) : null}
 
         <Section
-          header={
-            <HStack>
-              <Text>本商店托管应用 ({installed.length})</Text>
-              <Spacer />
-              {installed.length > 0 ? (
-                <Button
-                  title="秒级全部续期"
-                  disabled={Boolean(activeTask)}
-                  action={handleRefreshAll}
-                />
-              ) : null}
-            </HStack>
-          }
+          header={<Text>本商店托管应用 ({installed.length})</Text>}
           footer={
             installed.length > 0 ? (
               <Text font="caption2" foregroundStyle="tertiaryLabel">
@@ -765,7 +754,7 @@ export function MyAppsPage({
                         foregroundStyle="secondaryLabel"
                         lineLimit={1}
                       >
-                        v{rec.version.replace(/^v/i, "")} · {rec.bundleId}
+                        {formatVersionTag(rec.version)} · {rec.bundleId}
                       </Text>
                       <HStack spacing={6}>
                         <StatusPill label={exp.label} systemImage={expIcon} tone={expTone} />
@@ -796,7 +785,7 @@ export function MyAppsPage({
               <HStack>
                 <Text>本机检测到的侧载应用 ({discoveredApps.length})</Text>
                 <Spacer />
-                <Button title="刷新对账" disabled={Boolean(activeTask)} action={handleSyncWithDevice} />
+                <Button title="刷新" disabled={Boolean(activeTask)} action={handleSyncWithDevice} />
               </HStack>
             }
             footer={
@@ -872,7 +861,7 @@ export function MyAppsPage({
                         foregroundStyle="secondaryLabel"
                         lineLimit={1}
                       >
-                        {devApp.version ? `v${devApp.version.replace(/^v/i, "")} · ` : ""}
+                        {devApp.version ? `${formatVersionTag(devApp.version)} · ` : ""}
                         {devApp.bundleId}
                       </Text>
                       <HStack spacing={6}>

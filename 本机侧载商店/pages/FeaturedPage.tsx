@@ -45,6 +45,7 @@ import { askUserChoice } from "../utils/ui_dialogs";
 import {
   AppIconView,
   formatCompactVersion,
+  formatVersionTag,
   InlineFeedbackBar,
   SettingsIconBadge,
   StatusPill,
@@ -232,7 +233,7 @@ function AppInstallSheet({
               <HStack spacing={6}>
                 {selectedVersion?.version ? (
                   <StatusPill
-                    label={`v${selectedVersion.version.replace(/^v/i, "")}`}
+                    label={formatVersionTag(selectedVersion.version)}
                     systemImage="tag.fill"
                     tone="accent"
                   />

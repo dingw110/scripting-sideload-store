@@ -94,6 +94,13 @@ export function formatCompactVersion(ver?: string): string {
   return s;
 }
 
+/** 格式化版本号前缀：仅对数字开头的版本号加 `v`（避免 `nightly 2026-11-27` 变成 `vnightly`）。 */
+export function formatVersionTag(ver?: string): string {
+  if (!ver) return "";
+  const clean = ver.trim().replace(/^v(?=\d)/i, "");
+  return /^\d/.test(clean) ? `v${clean}` : clean;
+}
+
 /**
  * 标准 iOS 应用图标组件：支持远程 URL / 本地解包 PNG 路径，加载中或失败时自动回退首字母渐变圆角图标。
  * 必须开启 `resizable={true}`，防止 1024px 高清图标突破 frame 遮挡右侧标题！

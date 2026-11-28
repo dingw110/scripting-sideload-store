@@ -1,6 +1,6 @@
 # 本机侧载商店 (Local Sideload Store)
 
-![Version](https://img.shields.io/badge/version-v1.1.0-2a55c6)
+![Version](https://img.shields.io/badge/version-v1.1.1-2a55c6)
 ![Platform](https://img.shields.io/badge/Scripting-iOS%20%2F%20iPadOS-007aff)
 
 基于苹果官方本机开发者通道（RemotePairing / RSD）实现的纯本机 iOS / iPadOS **Scripting** 侧载商店，完整开源全部协议层、流式重签名层与原生界面代码。
@@ -64,14 +64,13 @@ https://raw.githubusercontent.com/dingw110/scripting-sideload-store/main/dist/Lo
 
 ---
 
-## 当前版本：`v1.1.0`
+## 当前版本：`v1.1.1`
 
 - **发布时间**：`2026-11-28`
 - **安装包大小**：`243.9 KB`
-- **SHA-256**：`cbd59ca91d58b297dda04d5a29bec61c35de42145269c6c56b94cf5ae36b4b49`
+- **SHA-256**：`4b6cf7037d71b3951fb69720c896eb93eb2ca3fc71b458e4ede799aa97405ede`
 
 ### 更新记录
-- LiveContainer 默认首选最新 Nightly 通道，修复 iOS 26/27 新机型 arm64e_x1 共享缓存启动闪退，支持旧版一键无损覆盖升级
-- 完整适配苹果付费与免费开发者账号、流式 IPA 重签名、秒级免重签刷新与 JIT 开启
-- 大幅优化 IPA 解包速度、苹果开发者门户并发响应与真机侧载应用自动同步
-- 新增 v1.1.0 版本号标识、Scripting 原生每小时远程静默更新与设置页一键热更新，并同步开放完整 TypeScript 源码
+- 精简「我的应用」界面：移除重复的「秒级全部续期」按钮，仅保留右上角「全部续期」
+- 将「刷新对账」简化为「刷新」，概览卡副标题优化为「免重签续期」
+- 修复 Nightly 等非数字版本号前缀多出字母 v（如 vnightly）的显示细节
