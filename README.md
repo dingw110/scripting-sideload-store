@@ -1,6 +1,6 @@
 # 本机侧载商店 (Local Sideload Store)
 
-![Version](https://img.shields.io/badge/version-v1.2.0-2a55c6)
+![Version](https://img.shields.io/badge/version-v1.2.1-2a55c6)
 ![Platform](https://img.shields.io/badge/Scripting-iOS%20%2F%20iPadOS-007aff)
 
 基于苹果官方本机开发者通道（RemotePairing / RSD）实现的纯本机 iOS / iPadOS **Scripting** 侧载商店，完整开源全部协议层、流式重签名层与原生界面代码。
@@ -64,14 +64,13 @@ https://raw.githubusercontent.com/dingw110/scripting-sideload-store/main/dist/Lo
 
 ---
 
-## 当前版本：`v1.2.0`
+## 当前版本：`v1.2.1`
 
 - **发布时间**：`2026-11-28`
-- **安装包大小**：`267.9 KB`
-- **SHA-256**：`7ff1f97817a1021c93685599ace39c5e9e61cb634cd37c7f125b845c820d7657`
+- **安装包大小**：`268.5 KB`
+- **SHA-256**：`6c1a540fc903ccc2db6f79b7c3b97cb2c7349afad816ab8b23a254795670859c`
 
 ### 更新记录
-- 内置 Apple 官方签名 (AEA1) 的「侧载商店自动续期」快捷指令，设置页支持一键点击跳转系统「快捷指令」直接添加
-- 新增快捷指令自动化入口 (intent.tsx) 与静默续期编排，未达阈值时极速跳过，临近到期自动免重签续满并推送通知
-- 新增付费开发者会员到期日 (dateExpire) 与签名证书到期日最短板校准，支持临期证书提醒换新重签
-- 修复更新跳转 NSURLErrorDomain -1002 协议兼容问题，热更新增加纯 TLS 直连兜底
+- 重构内置「侧载商店自动续期」快捷指令（Apple 官方 AEA1 签名）：采用局域网 IPv4 检测 + Scripting 原生后台「运行脚本」(RunScriptIntent) 5 步工作流，非 Wi‑Fi 或未达续期天数时后台静默零耗电跳过
+- 新增付费开发者会员到期日 (dateExpire) 与开发证书到期日最短板精准校准，支持临期证书提醒换新重签
+- 优化检查更新弹窗与纯 TLS 直连兜底，修复 NSURLErrorDomain -1002 跳转兼容问题

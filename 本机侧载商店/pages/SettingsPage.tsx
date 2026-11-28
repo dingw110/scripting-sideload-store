@@ -199,7 +199,7 @@ export function SettingsPage({
       if (targetApp) {
         setTipErr(false);
         setTip(
-          `已唤起导入「${AUTOREFRESH_SHORTCUT_NAME}」；添加后在快捷指令底部「自动化」点 + 选择无线局域网立即运行它即可`
+          `已唤起导入「${AUTOREFRESH_SHORTCUT_NAME}」：添加后点一下指令内蓝色的「脚本」选中「本机侧载商店」，再去底部「自动化」绑定无线局域网即可`
         );
       }
     } catch (err) {
@@ -215,13 +215,12 @@ export function SettingsPage({
     const idx = await Dialog.actionSheet({
       title: "绑定自动化触发与测试",
       message:
-        `导入好「${AUTOREFRESH_SHORTCUT_NAME}」后，由于 iOS 系统安全限制不允许 App 静默写入触发器，只需在「快捷指令」底部点一次即可生效：\n\n` +
-        "1. 切到底部「自动化」→ 点右上角「+」\n" +
-        "2. 选「无线局域网」（任意网络 · 立即运行 · 关闭运行时通知）\n" +
-        `3. 在「我的快捷指令」里直接点选刚添加的「${AUTOREFRESH_SHORTCUT_NAME}」完成！`,
+        `导入「${AUTOREFRESH_SHORTCUT_NAME}」后（内置局域网 IPv4 检测 + Scripting 原生后台运行脚本动作），请完成以下两步：\n\n` +
+        `1. 在快捷指令里点开「${AUTOREFRESH_SHORTCUT_NAME}」，点一下「运行脚本」里的蓝色「脚本」槽位，选中「本机侧载商店」\n` +
+        `2. 切到底部「自动化」→ 右上角「+」→ 选「无线局域网」（任意网络 · 立即运行）或「特定时间」→ 选中「${AUTOREFRESH_SHORTCUT_NAME}」完成！`,
       cancelButton: true,
       actions: [
-        { label: "打开「快捷指令」App 去绑定自动化" },
+        { label: "打开「快捷指令」App 去选脚本与绑自动化" },
         { label: "立即模拟测试一次强制自动续期" },
         { label: "复制调用 URL Scheme（备用）" },
       ],
@@ -544,7 +543,7 @@ export function SettingsPage({
                   一键跳转添加「{AUTOREFRESH_SHORTCUT_NAME}」
                 </Text>
                 <Text font="caption2" foregroundStyle="secondaryLabel">
-                  已内置 Apple 官方签名指令，点击后选「快捷指令」即可直接添加
+                  含局域网检测 + Scripting 原生后台运行动作（导入后选定本脚本即可）
                 </Text>
               </VStack>
               <Spacer />
