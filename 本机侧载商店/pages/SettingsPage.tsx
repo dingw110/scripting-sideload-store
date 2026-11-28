@@ -132,18 +132,14 @@ export function SettingsPage({
       const changelogBlock = res.info.changelog
         ? `\n\n更新内容：\n${res.info.changelog}`
         : "";
-      const choice = await Dialog.actionSheet({
+      const confirmUpdate = await Dialog.confirm({
         title: `发现新版本 v${res.latestVersion}`,
         message: `当前版本 v${res.currentVersion}${changelogBlock}`,
-        cancelButton: true,
-        actions: [
-          { label: "立即静默热更新（推荐）" },
-          { label: "通过 Scripting 导入器更新" },
-          { label: "打开 GitHub 发布页" },
-        ],
+        confirmLabel: "立即更新",
+        cancelLabel: "稍后",
       });
 
-      if (choice === 0) {
+      if (confirmUpdate) {
         setTipErr(false);
         setTip(`正在下载并校验 v${res.latestVersion} 更新包…`);
         await applyRemoteHotUpdate(res.info);
@@ -158,10 +154,6 @@ export function SettingsPage({
         if (reopenNow && onCloseScript) {
           onCloseScript();
         }
-      } else if (choice === 1) {
-        await Safari.openURL(getOneTapImportUrl(res.info.downloadUrl));
-      } else if (choice === 2) {
-        await Safari.openURL(res.info.releaseUrl || GITHUB_REPO_URL);
       }
     } catch (err) {
       setTipErr(true);
