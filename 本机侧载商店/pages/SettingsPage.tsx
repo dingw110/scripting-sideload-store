@@ -7,16 +7,17 @@
 
 import {
   Button,
+  DisclosureGroup,
   HStack,
   Image,
   List,
+  NavigationLink,
   NavigationStack,
   Picker,
   Script,
   Section,
   Spacer,
   Text,
-  TextField,
   Toggle,
   useState,
   VStack,
@@ -26,7 +27,6 @@ import { clearDebugLog, debugLogCount } from "../core/debug";
 import type { PairingRecord } from "../core/pairing";
 import {
   checkRuntimeApiSupport,
-  validateReflectHost,
   type TunnelMode,
 } from "../core/tunnel_session";
 import { getDeviceBasicInfo } from "../device/services";
@@ -60,6 +60,7 @@ import {
   REMOTE_ZIP_URL,
 } from "../utils/version";
 import { MessageSheet } from "./MessageSheet";
+import { SettingsConnection } from "./SettingsConnection";
 import {
   BentoMetricTile,
   InlineFeedbackBar,
@@ -81,6 +82,32 @@ interface SettingsPageProps {
   onCloseScript?: () => void;
 }
 
+const TUNNEL_SOURCE_OPTIONS: ReadonlyArray<{
+  id: TunnelMode;
+  label: string;
+  detail: string;
+  systemImage: string;
+}> = [
+  {
+    id: "auto",
+    label: "自动识别（推荐）",
+    detail: "优先探测代理工具回环是否已通——已通则绝不碰 VPN 开关；未通才回退内置隧道。",
+    systemImage: "sparkles",
+  },
+  {
+    id: "proxyApp",
+    label: "代理工具提供",
+    detail: "由 Loon / Surge / Egern 一类把对端地址配成回环地址，脚本不碰 VPN 开关。",
+    systemImage: "app.connected.to.app.below.fill",
+  },
+  {
+    id: "builtIn",
+    label: "Scripting 自身",
+    detail: "用 Scripting 的 VPN 建回环隧道。会顶掉正在运行的代理工具。",
+    systemImage: "network.badge.shield.half.filled",
+  },
+];
+
 export function SettingsPage({
   pairing,
   account,
@@ -93,7 +120,7 @@ export function SettingsPage({
   onCloseScript,
 }: SettingsPageProps) {
   const [settings, setSettings] = useState<StoreSettings>(() => loadStoreSettings());
-  const [hostDraft, setHostDraft] = useState(settings.reflectHost);
+  const [tunnelSourceOpen, setTunnelSourceOpen] = useState(false);
   const [breakdown, setBreakdown] = useState(() => getStorageBreakdown());
   const [diagMessage, setDiagMessage] = useState<string | null>(null);
   const [busyDiag, setBusyDiag] = useState(false);
@@ -247,18 +274,6 @@ export function SettingsPage({
     }
   }
 
-  function handleSaveHost() {
-    try {
-      const valid = validateReflectHost(hostDraft);
-      updateSetting({ reflectHost: valid });
-      setTipErr(false);
-      setTip(`已保存反射地址 ${valid}`);
-    } catch (err) {
-      setTipErr(true);
-      setTip(err instanceof Error ? err.message : String(err));
-    }
-  }
-
   async function handleRunDiagnostics() {
     setBusyDiag(true);
     try {
@@ -270,7 +285,9 @@ export function SettingsPage({
       );
       lines.push(`2. 本机配对记录：${pairing ? `已加载 (${pairing.identifier})` : "未配对"}`);
       lines.push(`3. Apple ID 会话：${account ? `已登录 (${account.email})` : "未登录"}`);
-      lines.push(`4. 隧道策略：${settings.tunnelMode}（反射地址 ${settings.reflectHost}）`);
+      const sourceLabel =
+        TUNNEL_SOURCE_OPTIONS.find((o) => o.id === settings.tunnelMode)?.label ?? settings.tunnelMode;
+      lines.push(`4. 隧道来源：${sourceLabel}（对端地址 ${settings.reflectHost}）`);
 
       if (apiSupport.supported && pairing) {
         const info = await withDefaultTunnel(async (tunnel) => {
@@ -433,40 +450,71 @@ export function SettingsPage({
         </Section>
 
         <Section
-          header={<Text>本机反射隧道 (LocalDevVPN)</Text>}
+          header={<Text>连接</Text>}
           footer={
             <Text font="caption2" foregroundStyle="tertiaryLabel">
-              iOS 同时仅允许一条 VPN 隧道生效。「自动识别」会先探测外部回环反射是否已接通——若已接通绝不调用 VPN.start()，避免顶掉正在运行的代理隧道。
+              安装与续期需经过系统的本机开发者通道，该通道只听本机地址，因此需要一条把流量在设备内部闭合的回环隧道。iOS 同时只允许一条 VPN 生效：用 Scripting 自身会顶掉正在跑的代理工具；常驻代理可在「连接设置」复制现成回环模块。
             </Text>
           }
         >
-          <HStack spacing={10}>
-            <SettingsIconBadge systemName="network" tint="systemBlue" size={28} />
-            <Picker
-              title="隧道策略"
-              value={settings.tunnelMode}
-              onChanged={(mode: string) => updateSetting({ tunnelMode: mode as TunnelMode })}
-            >
-              <Text tag="auto">自动识别（推荐）</Text>
-              <Text tag="builtIn">Scripting 内置反射 VPN</Text>
-              <Text tag="proxyApp">仅用外部反射</Text>
-            </Picker>
-          </HStack>
+          <DisclosureGroup
+            label={
+              <HStack frame={{ maxWidth: "infinity" }} spacing={10}>
+                <SettingsIconBadge systemName="network" tint="systemBlue" size={28} />
+                <Text foregroundStyle="label">隧道来源</Text>
+                <Spacer />
+                <Text font="caption" foregroundStyle="secondaryLabel">
+                  {TUNNEL_SOURCE_OPTIONS.find((o) => o.id === settings.tunnelMode)?.label ?? ""}
+                </Text>
+              </HStack>
+            }
+            isExpanded={tunnelSourceOpen}
+            onChanged={(value: boolean) => setTunnelSourceOpen(value)}
+          >
+            {TUNNEL_SOURCE_OPTIONS.map((opt) => (
+              <Button
+                key={opt.id}
+                buttonStyle="borderless"
+                action={() => updateSetting({ tunnelMode: opt.id })}
+              >
+                <HStack frame={{ maxWidth: "infinity" }} spacing={10} alignment="top" padding={{ vertical: 2 }}>
+                  <Image
+                    systemName={opt.systemImage}
+                    foregroundStyle={settings.tunnelMode === opt.id ? "systemBlue" : "secondaryLabel"}
+                    frame={{ width: 22 }}
+                  />
+                  <VStack alignment="leading" spacing={2}>
+                    <Text foregroundStyle="label">{opt.label}</Text>
+                    <Text font="caption2" foregroundStyle="secondaryLabel">
+                      {opt.detail}
+                    </Text>
+                  </VStack>
+                  <Spacer />
+                  {settings.tunnelMode === opt.id ? (
+                    <Image systemName="checkmark" foregroundStyle="systemBlue" font="body" />
+                  ) : null}
+                </HStack>
+              </Button>
+            ))}
+          </DisclosureGroup>
 
-          <HStack spacing={10}>
-            <SettingsIconBadge systemName="point.3.connected.trianglepath.dotted" tint="systemTeal" size={28} />
-            <Text foregroundStyle="label">反射地址</Text>
-            <Spacer />
-            <TextField
-              title="10.7.0.1"
-              value={hostDraft}
-              onChanged={setHostDraft}
-              keyboardType="numbersAndPunctuation"
-              multilineTextAlignment="trailing"
-              frame={{ maxWidth: 145 }}
-            />
-            <Button title="保存" action={handleSaveHost} />
-          </HStack>
+          <NavigationLink
+            destination={
+              <SettingsConnection
+                currentHost={settings.reflectHost}
+                onUpdateHost={(host) => updateSetting({ reflectHost: host })}
+              />
+            }
+          >
+            <HStack frame={{ maxWidth: "infinity" }} spacing={10}>
+              <SettingsIconBadge systemName="point.3.connected.trianglepath.dotted" tint="systemTeal" size={28} />
+              <Text foregroundStyle="label">连接设置</Text>
+              <Spacer />
+              <Text font="caption" foregroundStyle="secondaryLabel">
+                {settings.reflectHost}
+              </Text>
+            </HStack>
+          </NavigationLink>
         </Section>
 
         <Section header={<Text>默认重签名偏好</Text>}>

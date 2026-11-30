@@ -1,10 +1,10 @@
 {
   "name": "本机侧载商店",
-  "version": "1.2.1",
-  "publishedAt": "2026-11-28T12:00:12.032Z",
-  "size": 274970,
-  "sha256": "6c1a540fc903ccc2db6f79b7c3b97cb2c7349afad816ab8b23a254795670859c",
+  "version": "1.2.2",
+  "publishedAt": "2026-11-30T14:26:49.142Z",
+  "size": 277612,
+  "sha256": "f26521d3bb5df5e0f27d018d96cdf54aea5a297d338e418dac34e0300b80b3dd",
   "downloadUrl": "https://raw.githubusercontent.com/dingw110/scripting-sideload-store/main/dist/LocalSideloadStore.zip",
-  "releaseUrl": "https://github.com/dingw110/scripting-sideload-store/releases/tag/v1.2.1",
-  "changelog": "1. 重构内置「侧载商店自动续期」快捷指令（Apple 官方 AEA1 签名）：采用局域网 IPv4 检测 + Scripting 原生后台「运行脚本」(RunScriptIntent) 5 步工作流，非 Wi‑Fi 或未达续期天数时后台静默零耗电跳过\n2. 新增付费开发者会员到期日 (dateExpire) 与开发证书到期日最短板精准校准，支持临期证书提醒换新重签\n3. 优化检查更新弹窗与纯 TLS 直连兜底，修复 NSURLErrorDomain -1002 跳转兼容问题"
+  "releaseUrl": "https://github.com/dingw110/scripting-sideload-store/releases/tag/v1.2.2",
+  "changelog": "1. 重构「设置 → 连接」与新增「连接设置」子页面（对齐 WLOC 体验）：支持「自动识别 / 代理工具提供 / Scripting 自身」隧道来源折叠选择\n2. 新增「代理工具的回环模块」专区：内置 Loon 模块 (.lpx) 与 Surge 模块 (.sgmodule) 一键复制地址及 10.7.0.1 回环配置说明\n3. 同步完善自检诊断文案与对端地址即时校验"
 }
